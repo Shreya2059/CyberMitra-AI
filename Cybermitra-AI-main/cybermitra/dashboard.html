@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CyberMitra AI — Threat Intelligence & AI Copilot</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    /* ── CSS Variables: Dark / Light ── */
+    :root[data-theme="dark"] {
+      --bg-primary:   #090d1a;
+      --bg-secondary: #0d1427;
+      --bg-card:      #0b1022;
+      --bg-input:     #0d1224;
+      --border:       #1a2540;
+      --border-light: #111d38;
+      --text-primary: #e2e8f0;
+      --text-muted:   #94a3b8;
+      --text-dim:     #64748b;
+      --text-faint:   #475569;
+      --accent:       #6366f1;
+      --accent-dark:  #4f46e5;
+      --scrollbar:    #1e293b;
+      --chip-bg:      #111827;
+      --chip-text:    #94a3b8;
+      --chip-border:  #1e2a45;
+      --chip-hover:   #1e2a45;
+      --chip-hover-text: #e2e8f0;
+      --tab-active:   #1e2a45;
+    }
+    :root[data-theme="light"] {
+      --bg-primary:   #f0f4ff;
+      --bg-secondary: #ffffff;
+      --bg-card:      #f8faff;
+      --bg-input:     #ffffff;
+      --border:       #d0d9f0;
+      --border-light: #e0e8f8;
+      --text-primary: #1e293b;
+      --text-muted:   #475569;
+      --text-dim:     #64748b;
+      --text-faint:   #64748b;
+      --accent:       #6366f1;
+      --accent-dark:  #4f46e5;
+      --scrollbar:    #cbd5e1;
+      --chip-bg:      #e8eeff;
+      --chip-text:    #4b5a9a;
+      --chip-border:  #c7d2fe;
+      --chip-hover:   #c7d2fe;
+      --chip-hover-text: #3730a3;
+      --tab-active:   #dde4ff;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+    body { background: var(--bg-primary); color: var(--text-primary); height: 100vh; overflow: hidden; display: flex; flex-direction: column; transition: background 0.25s, color 0.25s; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: 4px; }
+
+    @keyframes slideDown { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.35;} }
+    .spin { animation: spin 0.8s linear infinite; display: inline-block; }
+    .slide { animation: slideDown 0.2s ease forwards; }
+
+    textarea, input[type=text], input[type=password], input[type=email] {
+      background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px;
+      color: var(--text-primary); font-size: 12px; line-height: 1.6; width: 100%;
+      transition: border-color 0.15s, background 0.25s, color 0.25s;
+    }
+    textarea { padding: 10px 12px; resize: none; }
+    input[type=text], input[type=password], input[type=email] { padding: 9px 12px; }
+    textarea:focus, input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
+    textarea::placeholder, input::placeholder { color: var(--text-dim); opacity: 0.7; }
+
+    .chip {
+      font-size: 10px; background: var(--chip-bg); color: var(--chip-text);
+      border: 1px solid var(--chip-border); border-radius: 5px; padding: 4px 9px;
+      cursor: pointer; transition: background 0.1s, color 0.1s;
+    }
+    .chip:hover { background: var(--chip-hover); color: var(--chip-hover-text); }
+
+    .badge { display: inline-block; padding: 3px 11px; border-radius: 20px; font-size: 10.5px; font-weight: 800; color: #fff; }
+    .mini-btn {
+      font-size: 10px; font-weight: 700; padding: 4px 9px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--bg-secondary); color: var(--text-muted);
+      cursor: pointer; transition: all 0.15s;
+    }
+    .mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .analyse-btn {
+      width: 100%; padding: 11px; border: none; border-radius: 8px;
+      font-size: 12.5px; font-weight: 700; cursor: pointer; margin-top: 10px;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: filter 0.15s, transform 0.1s;
+    }
+    .analyse-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+    .analyse-btn:disabled { opacity: 0.5; cursor: not-allowed; filter: none; transform: none; }
+
+    .platform-card { margin-bottom: 10px; border-radius: 14px; overflow: hidden; border: 1px solid var(--border-light); transition: border-color 0.2s, box-shadow 0.2s; }
+    .platform-card:hover { border-color: var(--border); box-shadow: 0 2px 20px rgba(99,102,241,0.08); }
+    .platform-card.active { border-color: var(--accent-dark); box-shadow: 0 2px 24px rgba(99,102,241,0.15); }
+
+    .platform-header {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 16px; background: var(--bg-secondary); border: none; cursor: pointer;
+      color: var(--text-primary); text-align: left; transition: background 0.15s;
+    }
+    .platform-header:hover { background: var(--bg-card); }
+    .platform-icon-wrap { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+
+    .stat-card { flex: 1; padding: 12px 8px; text-align: center; background: var(--bg-secondary); }
+    .stat-card + .stat-card { border-left: 1px solid var(--border-light); }
+    .stat-num { font-size: 22px; font-weight: 900; }
+    .stat-lbl { font-size: 10px; color: var(--text-faint); margin-top: 2px; }
+
+    .feed-card { border-radius: 12px; padding: 13px; margin-bottom: 10px; }
+
+    /* ── TOP BAR ── */
+    .topbar { display:flex; align-items:center; justify-content:space-between; padding:10px 20px; border-bottom:1px solid var(--border-light); background:var(--bg-primary); flex-shrink:0; gap:10px; flex-wrap:wrap; }
+
+    /* ── RIGHT PANEL TABS ── */
+    .right-tab { padding: 6px 11px; border: none; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer; transition: background 0.15s, color 0.15s; white-space: nowrap; }
+    .right-tab.active { background: var(--accent); color: #fff; }
+    .right-tab.inactive { background: var(--bg-card); color: var(--text-dim); }
+    .right-tab.inactive:hover { background: var(--border); color: var(--text-primary); }
+
+    /* ── SEARCH BAR ── */
+    .search-wrap { display:flex; gap:8px; padding: 10px 16px; border-bottom: 1px solid var(--border-light); flex-shrink:0; background: var(--bg-secondary); }
+    .search-wrap input { flex:1; padding: 8px 12px; font-size: 11.5px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); }
+    .search-wrap select { padding: 7px 10px; font-size: 11px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; color: var(--text-muted); cursor: pointer; }
+    .search-wrap button { padding: 7px 14px; border: none; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+    /* ── MODAL OVERLAY ── */
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.68); z-index:100; display:none; align-items:center; justify-content:center; padding: 16px; }
+    .modal-overlay.open { display:flex; }
+    .modal-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 18px; padding: 26px; width: 540px; max-width: 100%; max-height: 88vh; overflow-y: auto; position: relative; }
+    .modal-close { position:absolute; top:14px; right:16px; background:none; border:none; font-size:18px; cursor:pointer; color:var(--text-dim); }
+
+    /* ── LEADERBOARD ── */
+    .lb-row { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:10px; margin-bottom:7px; background: var(--bg-card); border: 1px solid var(--border-light); }
+    .lb-rank { font-size:16px; font-weight:900; width:28px; text-align:center; }
+
+    /* ── LANG SELECT & THEME ── */
+    .lang-btn { font-size:10.5px; padding:4px 9px; border-radius:6px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-dim); cursor:pointer; font-weight:700; transition: all 0.15s; }
+    .lang-btn.active { background: var(--accent); color:#fff; border-color: var(--accent); }
+    .theme-toggle { width:38px; height:22px; border-radius:11px; border:none; cursor:pointer; position:relative; transition: background 0.25s; display:flex; align-items:center; padding:2px; }
+    .theme-toggle .knob { width:18px; height:18px; border-radius:50%; background:#fff; transition: transform 0.25s; display:flex; align-items:center; justify-content:center; font-size:11px; }
+    [data-theme="dark"] .theme-toggle { background: #1e2a45; }
+    [data-theme="light"] .theme-toggle { background: var(--accent); }
+    [data-theme="dark"] .theme-toggle .knob { transform: translateX(0); }
+    [data-theme="light"] .theme-toggle .knob { transform: translateX(16px); }
+
+    /* ── REPORT FORM ── */
+    .report-field { margin-bottom:14px; }
+    .report-field label { display:block; font-size:10.5px; font-weight:700; color:var(--text-dim); margin-bottom:5px; letter-spacing:0.06em; text-transform:uppercase; }
+    .report-field input, .report-field textarea, .report-field select { font-size:12px; padding:9px 12px; background:var(--bg-card); border:1px solid var(--border); border-radius:8px; color:var(--text-primary); width:100%; }
+    .report-field textarea { resize:vertical; min-height:70px; }
+
+    .section-header { font-size:10.5px; font-weight:700; color:var(--text-faint); letter-spacing:0.1em; text-transform:uppercase; }
+
+    /* ── AUTH LOGIN GATE ── */
+    #authOverlay {
+      position: fixed; inset: 0; z-index: 500;
+      background: radial-gradient(circle at top, #172146 0%, var(--bg-primary) 65%);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .auth-card {
+      width: 100%; max-width: 420px; background: var(--bg-secondary);
+      border: 1px solid var(--border); border-radius: 18px; padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .auth-tabs {
+      display: flex; gap: 6px; background: var(--bg-card); padding: 4px;
+      border-radius: 10px; border: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .auth-tab {
+      flex: 1; padding: 8px; border: none; border-radius: 7px; font-size: 12px;
+      font-weight: 700; cursor: pointer; background: transparent; color: var(--text-dim);
+    }
+    .auth-tab.active { background: var(--accent); color: #fff; }
+    .auth-error {
+      background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35);
+      color: #fca5a5; font-size: 12px; padding: 9px 12px; border-radius: 8px;
+      margin-bottom: 14px; display: none;
+    }
+    .user-pill {
+      display: flex; align-items: center; gap: 7px; padding: 4px 10px;
+      border-radius: 20px; background: var(--bg-secondary); border: 1px solid var(--border);
+      font-size: 11.5px; font-weight: 600;
+    }
+    .role-chip {
+      font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 2px 7px; border-radius: 12px; background: rgba(99,102,241,0.18);
+      color: #a5b4fc; border: 1px solid rgba(99,102,241,0.35);
+    }
+
+    /* ── AI COPILOT CHAT ── */
+    .chat-msg {
+      max-width: 88%; padding: 11px 14px; border-radius: 12px; font-size: 12px;
+      line-height: 1.65; margin-bottom: 10px; white-space: pre-wrap; word-break: break-word;
+    }
+    .chat-msg.user {
+      margin-left: auto; background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-msg.assistant {
+      margin-right: auto; background: var(--bg-secondary); border: 1px solid var(--border);
+      color: var(--text-primary); border-bottom-left-radius: 4px;
+    }
+
+    /* ── ANALYTICS & ADMIN TABLES ── */
+    .metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .metric-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .metric-val { font-size: 20px; font-weight: 900; margin-top: 4px; }
+    .admin-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    .admin-table th, .admin-table td { padding: 8px 10px; border-bottom: 1px solid var(--border-light); text-align: left; }
+    .admin-table th { font-size: 10px; text-transform: uppercase; color: var(--text-dim); letter-spacing: 0.06em; }
+  </style>
+</head>
+<body>
+
+<!-- ── LOGIN / REGISTER GATE ── -->
+<div id="authOverlay">
+  <div class="auth-card">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+      <div style="width:42px;height:42px;background:linear-gradient(135deg,#4f46e5,#7c3aed);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;">🛡️</div>
+      <div>
+        <div style="font-size:19px;font-weight:900;">CyberMitra <span style="color:var(--accent);">AI</span></div>
+        <div style="font-size:11px;color:var(--text-dim);">Real-Time Scam Detection &amp; AI Copilot</div>
+      </div>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="authTabLogin" onclick="setAuthMode('login')">Sign In</button>
+      <button class="auth-tab" id="authTabRegister" onclick="setAuthMode('register')">Create Account</button>
+    </div>
+
+    <div id="authError" class="auth-error"></div>
+
+    <form id="authForm" onsubmit="submitAuth(event)">
+      <div class="report-field">
+        <label for="authUsername">Username</label>
+        <input type="text" id="authUsername" placeholder="Enter username" autocomplete="username" required />
+      </div>
+      <div class="report-field" id="authFullNameWrap" style="display:none;">
+        <label for="authFullName">Full Name</label>
+        <input type="text" id="authFullName" placeholder="Optional display name" />
+      </div>
+      <div class="report-field" id="authEmailWrap" style="display:none;">
+        <label for="authEmail">Email</label>
+        <input type="email" id="authEmail" placeholder="Optional email" />
+      </div>
+      <div class="report-field">
+        <label for="authPassword">Password</label>
+        <input type="password" id="authPassword" placeholder="Enter password" autocomplete="current-password" required />
+      </div>
+      <button type="submit" id="authSubmitBtn" class="analyse-btn" style="background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;">
+        🔐 Sign In
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ── TOP BAR ── -->
+<div class="topbar">
+  <div style="display:flex; align-items:center; gap:10px;">
+    <div style="width:32px;height:32px;background:linear-gradient(135deg,#4f46e5,#7c3aed);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;">🛡️</div>
+    <span style="font-size:16px; font-weight:900; letter-spacing:-0.5px; color:var(--text-primary);">CyberMitra <span style="color:var(--accent);">AI</span></span>
+    <span style="font-size:10px; background:var(--bg-card); color:var(--text-dim); padding:2px 8px; border-radius:5px; border:1px solid var(--border); font-weight:700;">v5.0 Copilot</span>
+  </div>
+  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+    <div style="display:flex;gap:3px;">
+      <button class="lang-btn active" id="lang_en" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" id="lang_hi" onclick="setLang('hi')">हि</button>
+      <button class="lang-btn" id="lang_mr" onclick="setLang('mr')">मर</button>
+      <button class="lang-btn" id="lang_bn" onclick="setLang('bn')">বা</button>
+      <button class="lang-btn" id="lang_ta" onclick="setLang('ta')">த</button>
+      <button class="lang-btn" id="lang_te" onclick="setLang('te')">తె</button>
+      <button class="lang-btn" id="lang_gu" onclick="setLang('gu')">ગુ</button>
+      <button class="lang-btn" id="lang_kn" onclick="setLang('kn')">ಕ</button>
+      <button class="lang-btn" id="lang_ml" onclick="setLang('ml')">മ</button>
+      <button class="lang-btn" id="lang_pa" onclick="setLang('pa')">ਪੰ</button>
+      <button class="lang-btn" id="lang_or" onclick="setLang('or')">ଓ</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:20px;padding:4px 10px;">
+      <span id="liveDot" style="width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block;animation:pulse 2s ease infinite;flex-shrink:0;"></span>
+      <span style="font-size:11px; font-weight:700; color:#22c55e;" id="txt_live">Live</span>
+    </div>
+    <div class="user-pill" id="userPill" style="display:none;">
+      <span id="userPillName">admin</span>
+      <span class="role-chip" id="userPillRole">ADMIN</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:5px;">
+      <span style="font-size:11px;" id="themeLabel">🌙</span>
+      <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" aria-label="Toggle theme">
+        <div class="knob" id="themeKnob">🌙</div>
+      </button>
+    </div>
+    <button onclick="openModal('reportModal')" style="font-size:11px;font-weight:700;padding:6px 12px;border-radius:8px;border:none;background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;cursor:pointer;" id="btn_report">🚨 Report Scam</button>
+    <button onclick="logout()" style="font-size:11px;font-weight:700;padding:6px 11px;border-radius:8px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text-muted);cursor:pointer;">Logout</button>
+  </div>
+</div>
+
+<div style="display:flex; flex:1; overflow:hidden;">
+
+  <!-- ── LEFT: Accordion Detection Panels ── -->
+  <div style="width:48%; border-right:1px solid var(--border-light); display:flex; flex-direction:column; overflow:hidden; background:var(--bg-primary);">
+
+    <div style="padding:12px 18px 10px; border-bottom:1px solid var(--border-light); flex-shrink:0; display:flex; justify-content:space-between; align-items:center;">
+      <div class="section-header" id="txt_selectPlatform">Select Platform to Detect</div>
+      <button class="mini-btn" onclick="switchRightTab('copilot')">🤖 Open AI Copilot</button>
+    </div>
+
+    <div style="flex:1; overflow-y:auto; padding:14px 16px;">
+
+      <!-- PANEL 0: Telegram / Manual -->
+      <div class="platform-card" id="card_p0">
+        <button onclick="togglePanel('p0')" id="hdr_p0" class="platform-header">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="platform-icon-wrap" style="background:rgba(41,128,240,0.12);">💬</div>
+            <div>
+              <div style="font-size:13.5px; font-weight:700;" id="pnl0_title">Telegram / Manual</div>
+              <div style="font-size:10.5px; color:var(--text-dim); margin-top:2px;" id="pnl0_sub">Analyse any suspicious message</div>
+            </div>
+          </div>
+          <span id="arr_p0" style="color:var(--text-dim); font-size:12px; transition:transform 0.25s; background:var(--border-light); width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;">▼</span>
+        </button>
+        <div id="p0" style="display:none; border-top:1px solid var(--border-light); padding:14px; background:var(--bg-card);">
+          <div style="font-size:10px; color:var(--text-dim); font-weight:700; margin-bottom:6px; letter-spacing:0.06em;" id="txt_msgText">MESSAGE TEXT</div>
+          <textarea id="tg_msg" rows="4" placeholder="Paste suspicious message here..."></textarea>
+          <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center; margin-top:8px;">
+            <span style="font-size:10px; color:var(--text-dim); font-weight:600;" id="txt_samples">Samples:</span>
+            <button class="chip" onclick="sf('tg_msg','Congratulations! You have won Rs 10 lakh in KBC Lucky Draw 2024. Send your Aadhaar, bank account number and IFSC code to claim: +91-9876543210. Valid 24hrs only!')">🎰 Lottery</button>
+            <button class="chip" onclick="sf('tg_msg','URGENT: Your SBI KYC has expired. Account will be blocked in 24 hours. Update now: http://sbi-kyc-verify.xyz/update')">🏦 KYC</button>
+            <button class="chip" onclick="sf('tg_msg','CBI officer speaking: Your parcel has drugs, you are under Digital Arrest. Transfer Rs 50,000 to verify@oksbi immediately.')">🚔 Digital Arrest</button>
+            <button class="chip" onclick="sf('tg_msg','Hi, team meeting tomorrow 11am conf room B. Bring the Q3 report.')">✅ Safe</button>
+          </div>
+          <button class="analyse-btn" id="btn_tg_msg" onclick="doAnalyse('tg_msg','general','Telegram/Manual')" style="background:linear-gradient(135deg,#2563eb,#4f46e5); color:#fff;">🔍 Analyse Message</button>
+          <div id="result_tg_msg"></div>
+        </div>
+      </div>
+
+      <!-- PANEL 1: Instagram -->
+      <div class="platform-card" id="card_p1">
+        <button onclick="togglePanel('p1')" id="hdr_p1" class="platform-header">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="platform-icon-wrap" style="background:rgba(192,38,211,0.12);">📸</div>
+            <div>
+              <div style="font-size:13.5px; font-weight:700;" id="pnl1_title">Instagram</div>
+              <div style="font-size:10.5px; color:var(--text-dim); margin-top:2px;" id="pnl1_sub">Username, DM, Post / Reel</div>
+            </div>
+          </div>
+          <span id="arr_p1" style="color:var(--text-dim); font-size:12px; transition:transform 0.25s; background:var(--border-light); width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;">▼</span>
+        </button>
+        <div id="p1" style="display:none; border-top:1px solid var(--border-light); padding:14px; background:var(--bg-card);">
+          <div style="display:flex; gap:4px; margin-bottom:12px; background:var(--bg-secondary); border-radius:9px; padding:4px;">
+            <button onclick="igTab(0)" id="ig_t0" style="flex:1;padding:7px;background:var(--tab-active);border:none;border-radius:6px;color:#c084fc;font-size:11px;font-weight:700;cursor:pointer;">👤 Username</button>
+            <button onclick="igTab(1)" id="ig_t1" style="flex:1;padding:7px;background:none;border:none;border-radius:6px;color:var(--text-dim);font-size:11px;font-weight:700;cursor:pointer;">💬 DM</button>
+            <button onclick="igTab(2)" id="ig_t2" style="flex:1;padding:7px;background:none;border:none;border-radius:6px;color:var(--text-dim);font-size:11px;font-weight:700;cursor:pointer;">🔗 Post</button>
+          </div>
+          <div id="ig_s0">
+            <input type="text" id="ig_username" placeholder="e.g. @crypto_profit_guaranteed_india"/>
+            <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:8px;">
+              <button class="chip" onclick="sf('ig_username','@crypto_profit_guaranteed_india')">Crypto Scam</button>
+              <button class="chip" onclick="sf('ig_username','@earn_daily_5000_no_investment')">Fake Job</button>
+              <button class="chip" onclick="sf('ig_username','@nationalgeographic')">✅ Legit</button>
+            </div>
+            <button class="analyse-btn" id="btn_ig_username" onclick="doAnalyse('ig_username','username','Instagram')" style="background:linear-gradient(135deg,#c026d3,#7c3aed); color:#fff;">🔍 Analyse Username</button>
+            <div id="result_ig_username"></div>
+          </div>
+          <div id="ig_s1" style="display:none;">
+            <textarea id="ig_dm" rows="4" placeholder="Paste the suspicious DM you received..."></textarea>
+            <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:8px;">
+              <button class="chip" onclick="sf('ig_dm','Hey! We loved your profile. Earn ₹25,000/month as brand ambassador. Only 2 slots left! DM NOW')">Brand Ambassador</button>
+              <button class="chip" onclick="sf('ig_dm','I turned ₹10,000 into ₹1,20,000 in 2 weeks trading crypto. Join my private group for free!')">Crypto DM</button>
+            </div>
+            <button class="analyse-btn" id="btn_ig_dm" onclick="doAnalyse('ig_dm','dm','Instagram')" style="background:linear-gradient(135deg,#c026d3,#7c3aed); color:#fff;">🔍 Analyse DM</button>
+            <div id="result_ig_dm"></div>
+          </div>
+          <div id="ig_s2" style="display:none;">
+            <textarea id="ig_post" rows="4" placeholder="Paste URL or caption text..."></textarea>
+            <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:8px;">
+              <button class="chip" onclick="sf('ig_post','🎁 MEGA GIVEAWAY! Follow, like, comment phone number. Winner in 24hrs!')">Fake Giveaway</button>
+              <button class="chip" onclick="sf('ig_post','💰 INSTANT LOAN! Get ₹50,000 in 10 mins. No CIBIL. Only Aadhaar+PAN.')">Loan Scam</button>
+            </div>
+            <button class="analyse-btn" id="btn_ig_post" onclick="doAnalyse('ig_post','post','Instagram')" style="background:linear-gradient(135deg,#c026d3,#7c3aed); color:#fff;">🔍 Analyse Post</button>
+            <div id="result_ig_post"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 2: Twitter / X -->
+      <div class="platform-card" id="card_p2">
+        <button onclick="togglePanel('p2')" id="hdr_p2" class="platform-header">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="platform-icon-wrap" style="background:rgba(2,132,199,0.12);">🐦</div>
+            <div>
+              <div style="font-size:13.5px; font-weight:700;" id="pnl2_title">Twitter / X</div>
+              <div style="font-size:10.5px; color:var(--text-dim); margin-top:2px;" id="pnl2_sub">Handle, DM, Tweet analysis</div>
+            </div>
+          </div>
+          <span id="arr_p2" style="color:var(--text-dim); font-size:12px; transition:transform 0.25s; background:var(--border-light); width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;">▼</span>
+        </button>
+        <div id="p2" style="display:none; border-top:1px solid var(--border-light); padding:14px; background:var(--bg-card);">
+          <div style="display:flex; gap:4px; margin-bottom:12px; background:var(--bg-secondary); border-radius:9px; padding:4px;">
+            <button onclick="twTab(0)" id="tw_t0" style="flex:1;padding:7px;background:var(--tab-active);border:none;border-radius:6px;color:#38bdf8;font-size:11px;font-weight:700;cursor:pointer;">👤 Username</button>
+            <button onclick="twTab(1)" id="tw_t1" style="flex:1;padding:7px;background:none;border:none;border-radius:6px;color:var(--text-dim);font-size:11px;font-weight:700;cursor:pointer;">💬 DM</button>
+            <button onclick="twTab(2)" id="tw_t2" style="flex:1;padding:7px;background:none;border:none;border-radius:6px;color:var(--text-dim);font-size:11px;font-weight:700;cursor:pointer;">🔗 Tweet</button>
+          </div>
+          <div id="tw_s0">
+            <input type="text" id="tw_username" placeholder="e.g. @ElonMusk_Giveaway"/>
+            <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:8px;">
+              <button class="chip" onclick="sf('tw_username','@ElonMusk_Official_Giveaway')">Impersonator</button>
+              <button class="chip" onclick="sf('tw_username','@guaranteed_crypto_returns')">Crypto Scam</button>
+              <button class="chip" onclick="sf('tw_username','@BBCWorld')">✅ Legit</button>
+            </div>
+            <button class="analyse-btn" id="btn_tw_username" onclick="doAnalyse('tw_username','username','Twitter/X')" style="background:linear-gradient(135deg,#0284c7,#0ea5e9); color:#fff;">🔍 Analyse Username</button>
+            <div id="result_tw_username"></div>
+          </div>
+          <div id="tw_s1" style="display:none;">
+            <textarea id="tw_dm" rows="4" placeholder="Paste suspicious DM here..."></textarea>
+            <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:8px;">
+              <button class="chip" onclick="sf('tw_dm','I can help you make ₹1 lakh/month with ₹5,000 investment. 97% accuracy signals. Join VIP group!')">Trading DM</button>
+              <button class="chip" onclick="sf('tw_dm','Congratulations! You have won $500 Amazon gift card. Click to claim: bit.ly/twitter-reward')">Gift Card</button>
+            </div>
+            <button class="analyse-btn" id="btn_tw_dm" onclick="doAnalyse('tw_dm','dm','Twitter/X')" style="background:linear-gradient(135deg,#0284c7,#0ea5e9); color:#fff;">🔍 Analyse DM</button>
+            <div id="result_tw_dm"></div>
+          </div>
+          <div id="tw_s2" style="display:none;">
+            <textarea id="tw_post" rows="4" placeholder="Paste tweet link or text..."></textarea>
+            <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:8px;">
+              <button class="chip" onclick="sf('tw_post','🚨 CRYPTO GIVEAWAY 🚨 Send 0.01 BTC and receive 10x back within 1hr! First 100 only!')">Crypto Giveaway</button>
+              <button class="chip" onclick="sf('tw_post','New research published today on climate change impact on monsoon patterns in South Asia.')">✅ Safe</button>
+            </div>
+            <button class="analyse-btn" id="btn_tw_post" onclick="doAnalyse('tw_post','post','Twitter/X')" style="background:linear-gradient(135deg,#0284c7,#0ea5e9); color:#fff;">🔍 Analyse Tweet</button>
+            <div id="result_tw_post"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 3: Deepfake Video -->
+      <div class="platform-card" id="card_p3">
+        <button onclick="togglePanel('p3')" id="hdr_p3" class="platform-header">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="platform-icon-wrap" style="background:rgba(124,58,237,0.12);">🎭</div>
+            <div>
+              <div style="font-size:13.5px; font-weight:700;" id="pnl3_title">Deepfake Video</div>
+              <div style="font-size:10.5px; color:var(--text-dim); margin-top:2px;" id="pnl3_sub">Sightengine + Hive visual scan</div>
+            </div>
+          </div>
+          <span id="arr_p3" style="color:var(--text-dim); font-size:12px; transition:transform 0.25s; background:var(--border-light); width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;">▼</span>
+        </button>
+        <div id="p3" style="display:none; border-top:1px solid var(--border-light); padding:14px; background:var(--bg-card);">
+          <div style="font-size:10px; color:var(--text-dim); font-weight:700; margin-bottom:6px; letter-spacing:0.06em;">VIDEO URL</div>
+          <input type="text" id="df_url" placeholder="YouTube / Instagram / Twitter video URL"/>
+          <div style="display:flex; gap:5px; flex-wrap:wrap; margin:8px 0 12px;">
+            <button class="chip" onclick="sf('df_url','https://youtu.be/fakeElonMusk_bitcoin_giveaway_live2024')">Fake Live Stream</button>
+            <button class="chip" onclick="sf('df_url','https://www.instagram.com/reel/modi_investment_scheme_fake/')">Fake PM Video</button>
+          </div>
+          <div style="font-size:10px; color:var(--text-dim); font-weight:700; margin-bottom:6px; letter-spacing:0.06em;">TITLE / DESCRIPTION</div>
+          <textarea id="df_desc" rows="3" placeholder="Paste video title, description or caption..."></textarea>
+          <div style="display:flex; gap:5px; flex-wrap:wrap; margin:8px 0 12px;">
+            <button class="chip" onclick="sf('df_desc','LIVE: Elon Musk announces BIGGEST crypto giveaway! Send BTC get 10x back!')">Elon Deepfake</button>
+            <button class="chip" onclick="sf('df_desc','PM Modi ji personally invites you to join Nivesh Yojana. Invest ₹5,000 get ₹50,000!')">PM Deepfake</button>
+          </div>
+          <div id="uploadZone" onclick="document.getElementById('df_image').click()"
+            ondragover="event.preventDefault();this.style.borderColor='#7c3aed';this.style.background='rgba(124,58,237,0.06)'"
+            ondragleave="this.style.borderColor='var(--border)';this.style.background='transparent'"
+            ondrop="handleDrop(event)"
+            style="border:1.5px dashed var(--border); border-radius:10px; padding:14px; text-align:center; cursor:pointer; margin-bottom:10px;">
+            <input type="file" id="df_image" accept="image/*" style="display:none;" onchange="handleImageUpload(event)"/>
+            <div id="uploadContent">
+              <div style="font-size:20px; margin-bottom:4px;">📷</div>
+              <div style="font-size:11px; color:var(--text-dim); font-weight:600;">Click to upload thumbnail or drag &amp; drop</div>
+            </div>
+          </div>
+          <button class="analyse-btn" id="btn_deepfake" onclick="doDeepfakeAnalyse()" style="background:linear-gradient(135deg,#7c3aed,#a855f7); color:#fff;">🎭 Analyse for Deepfake</button>
+          <div id="result_deepfake"></div>
+          <div style="margin-top:12px; background:var(--bg-secondary); border:1px solid var(--border); border-radius:10px; padding:10px 12px;">
+            <div style="font-size:10.5px; font-weight:700; color:var(--text-dim); margin-bottom:4px;">💡 Engine Status</div>
+            <div id="apiStatusBox" style="font-size:10.5px;color:var(--text-dim);">Checking…</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 4 (NEW): Link, UPI & IOC Inspector -->
+      <div class="platform-card" id="card_p4">
+        <button onclick="togglePanel('p4')" id="hdr_p4" class="platform-header">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="platform-icon-wrap" style="background:rgba(16,185,129,0.12);">🔗</div>
+            <div>
+              <div style="font-size:13.5px; font-weight:700;">Link, UPI &amp; IOC Inspector</div>
+              <div style="font-size:10.5px; color:var(--text-dim); margin-top:2px;">Instant domain lookalike, UPI &amp; phone extraction</div>
+            </div>
+          </div>
+          <span id="arr_p4" style="color:var(--text-dim); font-size:12px; transition:transform 0.25s; background:var(--border-light); width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;">▼</span>
+        </button>
+        <div id="p4" style="display:none; border-top:1px solid var(--border-light); padding:14px; background:var(--bg-card);">
+          <textarea id="ioc_input" rows="3" placeholder="Paste any suspicious URL, UPI handle, or SMS text to inspect technical IOCs..."></textarea>
+          <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:8px;">
+            <button class="chip" onclick="sf('ioc_input','Pay ₹1999 to refund-kyc@oksbi or open http://hdfc-verify-login.xyz/auth?id=99')">Fake Bank + UPI</button>
+            <button class="chip" onclick="sf('ioc_input','Claim reward at http://bit.ly/claim-free-iphone or call +91-9811122233')">Shortlink + Phone</button>
+          </div>
+          <button class="analyse-btn" id="btn_ioc" onclick="doInspectIocs()" style="background:linear-gradient(135deg,#059669,#10b981); color:#fff;">🛡️ Inspect Threat Indicators</button>
+          <div id="result_ioc"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── RIGHT: Monitor / Copilot / History / Leaderboard / Analytics / Admin ── -->
+  <div style="flex:1; display:flex; flex-direction:column; overflow:hidden; background:var(--bg-primary);">
+
+    <div style="padding:10px 14px; border-bottom:1px solid var(--border-light); display:flex; align-items:center; gap:6px; flex-shrink:0; background:var(--bg-secondary); overflow-x:auto;">
+      <button class="right-tab active" id="rtab_monitor" onclick="switchRightTab('monitor')">📡 Monitor</button>
+      <button class="right-tab inactive" id="rtab_copilot" onclick="switchRightTab('copilot')">🤖 AI Copilot</button>
+      <button class="right-tab inactive" id="rtab_history" onclick="switchRightTab('history')">🕐 History</button>
+      <button class="right-tab inactive" id="rtab_leaderboard" onclick="switchRightTab('leaderboard')">🏆 Leaderboard</button>
+      <button class="right-tab inactive" id="rtab_analytics" onclick="switchRightTab('analytics')">📈 Analytics</button>
+      <button class="right-tab inactive" id="rtab_admin" onclick="switchRightTab('admin')" style="display:none;">🛡️ Admin</button>
+      <div style="flex:1;"></div>
+      <button onclick="exportCSV()" style="font-size:11px;font-weight:700;padding:5px 11px;border-radius:7px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-muted);cursor:pointer;white-space:nowrap;" id="btn_exportCSV">📥 CSV</button>
+    </div>
+
+    <!-- ── MONITOR PANEL ── -->
+    <div id="panel_monitor" style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+      <div style="display:flex; border-bottom:1px solid var(--border-light); flex-shrink:0;">
+        <div class="stat-card"><div id="statHigh" class="stat-num" style="color:#ef4444;">0</div><div class="stat-lbl">🔴 High</div></div>
+        <div class="stat-card"><div id="statMed" class="stat-num" style="color:#f59e0b;">0</div><div class="stat-lbl">🟡 Medium</div></div>
+        <div class="stat-card"><div id="statLow" class="stat-num" style="color:#22c55e;">0</div><div class="stat-lbl">🟢 Low</div></div>
+        <div class="stat-card"><div id="statTotal" class="stat-num" style="color:#6366f1;">0</div><div class="stat-lbl">📊 Total</div></div>
+      </div>
+      <div style="padding:10px 16px; border-bottom:1px solid var(--border-light); display:flex; justify-content:space-between; align-items:center; flex-shrink:0; background:var(--bg-primary);">
+        <span style="font-size:12px;font-weight:800;color:var(--text-muted);letter-spacing:0.05em;text-transform:uppercase;" id="txt_activeThreat">Active Threat Monitor</span>
+        <button onclick="clearFeed()" style="font-size:11px; color:var(--text-dim); background:var(--bg-card); border:1px solid var(--border); padding:5px 12px; border-radius:7px; cursor:pointer; font-weight:600;" id="btn_clear">Clear</button>
+      </div>
+      <div id="liveFeed" style="flex:1; overflow-y:auto; padding:14px 16px;">
+        <div id="emptyState" style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; text-align:center;">
+          <div style="font-size:38px;margin-bottom:10px;">🛡️</div>
+          <div style="font-size:13px; color:var(--text-dim); font-weight:700; margin-bottom:4px;" id="txt_allGreen">All systems green.</div>
+          <div style="font-size:11px; color:var(--text-dim);" id="txt_awaiting">Awaiting detection stream.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── AI COPILOT PANEL (REAL-TIME STREAMING) ── -->
+    <div id="panel_copilot" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
+      <div style="padding:11px 16px;border-bottom:1px solid var(--border-light);background:var(--bg-secondary);display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">
+        <div>
+          <div style="font-size:13px;font-weight:800;">🤖 CyberMitra Real-Time AI Copilot</div>
+          <div style="font-size:10.5px;color:var(--text-dim);">Streaming threat triage, 1930 guidance &amp; scam defense</div>
+        </div>
+        <button class="mini-btn" onclick="clearCopilotChat()">Clear Chat</button>
+      </div>
+
+      <div id="copilotContextBanner" style="display:none;padding:8px 14px;background:rgba(99,102,241,0.12);border-bottom:1px solid rgba(99,102,241,0.3);font-size:11px;color:#a5b4fc;justify-content:space-between;align-items:center;">
+        <span id="copilotContextText"></span>
+        <button class="mini-btn" onclick="clearCopilotContext()">✕ Detach</button>
+      </div>
+
+      <div id="copilotMessages" style="flex:1;overflow-y:auto;padding:14px 16px;">
+        <div class="chat-msg assistant">👋 Hello! I am <b>CyberMitra Copilot</b>. Paste a suspicious message, ask how to report to <b>1930</b>, or click <b>Ask Copilot</b> on any scan card.</div>
+      </div>
+
+      <div style="padding:8px 14px;border-top:1px solid var(--border-light);background:var(--bg-secondary);display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="chip" onclick="sendCopilotPrompt('How do I report an online fraud to 1930 and cybercrime.gov.in?')">📞 1930 Steps</button>
+        <button class="chip" onclick="sendCopilotPrompt('I accidentally clicked a suspicious phishing link and entered OTP. What should I do right now?')">🚨 Clicked Link!</button>
+        <button class="chip" onclick="sendCopilotPrompt('Explain how Digital Arrest scams work and how to stay safe.')">🚔 Digital Arrest</button>
+      </div>
+
+      <form onsubmit="submitCopilot(event)" style="padding:10px 14px;border-top:1px solid var(--border-light);background:var(--bg-secondary);display:flex;gap:8px;">
+        <input type="text" id="copilotInput" placeholder="Ask CyberMitra Copilot in English or Hindi..." autocomplete="off" />
+        <button type="submit" id="copilotSendBtn" style="padding:0 16px;border:none;border-radius:8px;background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">Send ↵</button>
+      </form>
+    </div>
+
+    <!-- ── HISTORY PANEL ── -->
+    <div id="panel_history" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
+      <div class="search-wrap">
+        <input type="text" id="historySearch" placeholder="🔍 Search fraud type, source, action..." oninput="filterHistory()" />
+        <select id="riskFilter" onchange="filterHistory()">
+          <option value="">All Risk</option>
+          <option value="High">🔴 High</option>
+          <option value="Medium">🟡 Medium</option>
+          <option value="Low">🟢 Low</option>
+        </select>
+        <select id="sourceFilter" onchange="filterHistory()">
+          <option value="">All Sources</option>
+          <option value="Telegram/Manual">Telegram</option>
+          <option value="Instagram">Instagram</option>
+          <option value="Twitter/X">Twitter/X</option>
+          <option value="Deepfake Check">Deepfake</option>
+          <option value="Telegram Bot">Bot</option>
+        </select>
+        <button onclick="clearHistoryFilters()" style="background:var(--bg-card);color:var(--text-dim);border:1px solid var(--border);">✕</button>
+      </div>
+      <div id="historyResults" style="flex:1;overflow-y:auto;padding:14px 16px;">
+        <div style="text-align:center;color:var(--text-dim);font-size:12px;padding:30px;" id="txt_loadingHistory">Loading history…</div>
+      </div>
+    </div>
+
+    <!-- ── LEADERBOARD PANEL ── -->
+    <div id="panel_leaderboard" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
+      <div style="padding:12px 16px;border-bottom:1px solid var(--border-light);background:var(--bg-secondary);flex-shrink:0;display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="font-size:13px;font-weight:800;" id="txt_scamLb">🏆 Scam Type Leaderboard</div>
+          <div style="font-size:10.5px;color:var(--text-dim);margin-top:2px;" id="txt_lbSub">Most detected fraud patterns across all scans</div>
+        </div>
+        <button onclick="loadLeaderboard()" class="mini-btn">↻ Refresh</button>
+      </div>
+      <div id="leaderboardContent" style="flex:1;overflow-y:auto;padding:14px 16px;"></div>
+    </div>
+
+    <!-- ── ANALYTICS PANEL ── -->
+    <div id="panel_analytics" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
+      <div style="padding:12px 16px;border-bottom:1px solid var(--border-light);background:var(--bg-secondary);display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="font-size:13px;font-weight:800;">📈 Threat Intelligence &amp; Community Reports</div>
+          <div style="font-size:10.5px;color:var(--text-dim);">Live SQLite aggregates &amp; user-submitted scam reports</div>
+        </div>
+        <button onclick="loadAnalytics()" class="mini-btn">↻ Refresh</button>
+      </div>
+      <div id="analyticsContent" style="flex:1;overflow-y:auto;padding:14px 16px;"></div>
+    </div>
+
+    <!-- ── ADMIN PANEL (ADMIN / MODERATOR ONLY) ── -->
+    <div id="panel_admin" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
+      <div style="padding:12px 16px;border-bottom:1px solid var(--border-light);background:var(--bg-secondary);display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="font-size:13px;font-weight:800;">🛡️ Security Admin &amp; Audit Console</div>
+          <div style="font-size:10.5px;color:var(--text-dim);">User RBAC management &amp; immutable audit logs</div>
+        </div>
+        <button onclick="loadAdminPanel()" class="mini-btn">↻ Refresh</button>
+      </div>
+      <div id="adminContent" style="flex:1;overflow-y:auto;padding:14px 16px;"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── REPORT SCAM MODAL ── -->
+<div class="modal-overlay" id="reportModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('reportModal')">✕</button>
+    <div style="font-size:16px;font-weight:900;margin-bottom:4px;" id="txt_reportTitle">🚨 Report a Scam</div>
+    <div style="font-size:11px;color:var(--text-dim);margin-bottom:20px;" id="txt_reportSub">Help protect others by reporting scams you've encountered.</div>
+    <div id="reportForm">
+      <div class="report-field">
+        <label id="txt_rf_platform">Platform</label>
+        <select id="rf_platform">
+          <option>Telegram</option><option>Instagram</option><option>Twitter/X</option>
+          <option>WhatsApp</option><option>Facebook</option><option>Phone Call / SMS</option><option>Email</option><option>Other</option>
+        </select>
+      </div>
+      <div class="report-field">
+        <label id="txt_rf_type">Scam Type</label>
+        <select id="rf_type">
+          <option>KYC / Bank Fraud</option><option>Cryptocurrency Scam</option><option>Job / Work-from-Home</option>
+          <option>Lottery / Prize</option><option>Loan Fraud</option><option>Deepfake / Impersonation</option>
+          <option>Investment Scheme</option><option>Romance Scam</option><option>Other</option>
+        </select>
+      </div>
+      <div class="report-field">
+        <label id="txt_rf_content">Scam Content / Message</label>
+        <textarea id="rf_content" placeholder="Paste the scam message, URL, or describe what happened..."></textarea>
+      </div>
+      <div class="report-field">
+        <label id="txt_rf_loss">Estimated Loss (₹) — optional</label>
+        <input type="text" id="rf_loss" placeholder="e.g. 15000 (leave blank if no loss)" />
+      </div>
+      <div class="report-field">
+        <label id="txt_rf_city">City / State</label>
+        <input type="text" id="rf_city" placeholder="e.g. Mumbai, Maharashtra" />
+      </div>
+      <button onclick="submitReport()" style="width:100%;padding:12px;background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;margin-top:4px;" id="btn_submitReport">Submit Report</button>
+      <div id="reportStatus" style="margin-top:10px;font-size:11.5px;text-align:center;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 1930 COMPLAINT DRAFT MODAL ── -->
+<div class="modal-overlay" id="complaintModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('complaintModal')">✕</button>
+    <div style="font-size:16px;font-weight:900;margin-bottom:4px;">📋 1930 / Cybercrime Complaint Draft</div>
+    <div style="font-size:11px;color:var(--text-dim);margin-bottom:14px;">Ready to copy for cybercrime.gov.in, helpline 1930, or your bank's fraud desk.</div>
+    <textarea id="complaintDraftText" rows="15" style="font-family:monospace;font-size:11px;"></textarea>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button onclick="copyComplaintDraft()" class="analyse-btn" style="margin-top:0;background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;">📋 Copy Complaint Draft</button>
+    </div>
+    <div id="complaintCopyStatus" style="margin-top:8px;font-size:11px;text-align:center;color:#22c55e;"></div>
+  </div>
+</div>
+
+<script>
+const SERVER = window.location.origin.startsWith('http') ? window.location.origin : 'http://localhost:3000';
+const TOKEN_KEY = 'cybermitra_token';
+const stats = { High:0, Medium:0, Low:0, total:0 };
+let activePanel = null;
+let currentLang = 'en';
+let allHistoryItems = [];
+let currentUser = null;
+let authMode = 'login';
+let copilotContext = null;
+let copilotStreaming = false;
+let sse = null;
+
+function getToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
+function setToken(t) { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); }
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+async function authFetch(path, options = {}) {
+  const token = getToken();
+  const headers = { ...options.headers };
+  if (token) headers.Authorization = 'Bearer ' + token;
+  const resp = await fetch(SERVER + path, { ...options, headers });
+  if (resp.status === 401) {
+    logout(true);
+    throw new Error('Session expired. Please sign in again.');
+  }
+  return resp;
+}
+
+// ─── AUTHENTICATION ──────────────────────────────────────
+function setAuthMode(mode) {
+  authMode = mode;
+  document.getElementById('authTabLogin').classList.toggle('active', mode === 'login');
+  document.getElementById('authTabRegister').classList.toggle('active', mode === 'register');
+  document.getElementById('authFullNameWrap').style.display = mode === 'register' ? 'block' : 'none';
+  document.getElementById('authEmailWrap').style.display = mode === 'register' ? 'block' : 'none';
+  document.getElementById('authSubmitBtn').textContent = mode === 'login' ? '🔐 Sign In' : '✨ Create Account';
+  document.getElementById('authError').style.display = 'none';
+}
+
+async function submitAuth(e) {
+  e.preventDefault();
+  const errBox = document.getElementById('authError');
+  const btn = document.getElementById('authSubmitBtn');
+  errBox.style.display = 'none';
+  btn.disabled = true;
+
+  const username = document.getElementById('authUsername').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const endpoint = authMode === 'login' ? '/auth/login' : '/auth/register';
+  const payload = authMode === 'login'
+    ? { username, password }
+    : {
+        username,
+        password,
+        full_name: document.getElementById('authFullName').value.trim(),
+        email: document.getElementById('authEmail').value.trim()
+      };
+
+  try {
+    const resp = await fetch(SERVER + endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) throw new Error(data.error || 'Authentication failed');
+    setToken(data.access_token);
+    onAuthenticated(data.user);
+  } catch (err) {
+    errBox.textContent = err.message;
+    errBox.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function onAuthenticated(user) {
+  currentUser = user;
+  document.getElementById('authOverlay').style.display = 'none';
+  document.getElementById('userPill').style.display = 'flex';
+  document.getElementById('userPillName').textContent = user.username;
+  document.getElementById('userPillRole').textContent = user.role.toUpperCase();
+
+  const canAdmin = ['admin', 'moderator'].includes(user.role);
+  document.getElementById('rtab_admin').style.display = canAdmin ? 'inline-block' : 'none';
+  if (!canAdmin && document.getElementById('panel_admin').style.display !== 'none') {
+    switchRightTab('monitor');
+  }
+
+  connectSSE();
+  loadHistory();
+  checkApiStatus();
+  loadCopilotHistory();
+}
+
+function logout(silent = false) {
+  setToken('');
+  currentUser = null;
+  if (sse) { sse.close(); sse = null; }
+  document.getElementById('userPill').style.display = 'none';
+  document.getElementById('rtab_admin').style.display = 'none';
+  document.getElementById('authPassword').value = '';
+  document.getElementById('authOverlay').style.display = 'flex';
+  if (!silent) {
+    document.getElementById('authError').style.display = 'none';
+  }
+}
+
+async function checkSession() {
+  const token = getToken();
+  if (!token) return;
+  try {
+    const r = await fetch(SERVER + '/auth/me', {
+      headers: { Authorization: 'Bearer ' + token }
+    });
+    if (!r.ok) throw new Error('Invalid');
+    const user = await r.json();
+    onAuthenticated(user);
+  } catch {
+    setToken('');
+  }
+}
+
+// ─── I18N (11 LANGUAGES) ─────────────────────────────────
+const i18n = {
+  en: {
+    live:'Live', selectPlatform:'Select Platform to Detect', msgText:'MESSAGE TEXT', samples:'Samples:',
+    pnl0_title:'Telegram / Manual', pnl0_sub:'Analyse any suspicious message',
+    pnl1_title:'Instagram', pnl1_sub:'Username, DM, Post / Reel',
+    pnl2_title:'Twitter / X', pnl2_sub:'Handle, DM, Tweet analysis',
+    pnl3_title:'Deepfake Video', pnl3_sub:'Sightengine + Hive visual scan',
+    activeThreat:'Active Threat Monitor', allGreen:'All systems green.', awaiting:'Awaiting detection stream.',
+    scamLb:'🏆 Scam Type Leaderboard', lbSub:'Most detected fraud patterns across all scans',
+    reportTitle:'🚨 Report a Scam', reportSub:'Help protect others by reporting scams you\'ve encountered.',
+    rf_platform:'Platform', rf_type:'Scam Type', rf_content:'Scam Content / Message',
+    rf_loss:'Estimated Loss (₹) — optional', rf_city:'City / State',
+    btn_submitReport:'Submit Report', btn_exportCSV:'📥 CSV', btn_report:'🚨 Report Scam',
+    btn_clear:'Clear', txt_loadingHistory:'Loading history…',
+  },
+  hi: {
+    live:'लाइव', selectPlatform:'पहचान के लिए प्लेटफ़ॉर्म चुनें', msgText:'संदेश पाठ', samples:'उदाहरण:',
+    pnl0_title:'टेलीग्राम / मैन्युअल', pnl0_sub:'संदिग्ध संदेश का विश्लेषण करें',
+    pnl1_title:'इंस्टाग्राम', pnl1_sub:'यूज़रनेम, DM, पोस्ट / रील',
+    pnl2_title:'ट्विटर / X', pnl2_sub:'हैंडल, DM, ट्वीट विश्लेषण',
+    pnl3_title:'डीपफेक वीडियो', pnl3_sub:'Sightengine + Hive दृश्य स्कैन',
+    activeThreat:'सक्रिय खतरा मॉनिटर', allGreen:'सभी सिस्टम ठीक हैं।', awaiting:'पहचान धारा की प्रतीक्षा है।',
+    scamLb:'🏆 घोटाला प्रकार लीडरबोर्ड', lbSub:'सभी स्कैन में सबसे अधिक पहचाने गए धोखाधड़ी',
+    reportTitle:'🚨 घोटाला रिपोर्ट करें', reportSub:'घोटालों की रिपोर्ट करके दूसरों की मदद करें।',
+    rf_platform:'प्लेटफ़ॉर्म', rf_type:'घोटाले का प्रकार', rf_content:'घोटाले की सामग्री / संदेश',
+    rf_loss:'अनुमानित नुकसान (₹) — वैकल्पिक', rf_city:'शहर / राज्य',
+    btn_submitReport:'रिपोर्ट जमा करें', btn_exportCSV:'📥 CSV', btn_report:'🚨 घोटाला रिपोर्ट',
+    btn_clear:'साफ़ करें', txt_loadingHistory:'इतिहास लोड हो रहा है…',
+  },
+  mr: { live:'थेट', selectPlatform:'ओळखण्यासाठी प्लॅटफॉर्म निवडा', msgText:'संदेश मजकूर', samples:'नमुने:', pnl0_title:'टेलिग्राम / मॅन्युअल', pnl0_sub:'संशयास्पद संदेशाचे विश्लेषण करा', pnl1_title:'इन्स्टाग्राम', pnl2_title:'ट्विटर / X', pnl3_title:'डीपफेक व्हिडिओ', activeThreat:'सक्रिय धोका मॉनिटर', allGreen:'सर्व प्रणाली ठीक आहे।', awaiting:'ओळख प्रवाहाची प्रतीक्षा।', btn_report:'🚨 घोटाळा नोंदवा', btn_clear:'साफ करा' },
+  bn: { live:'লাইভ', selectPlatform:'সনাক্তের জন্য প্ল্যাটফর্ম বেছে নিন', msgText:'বার্তা পাঠ্য', samples:'নমুনা:', pnl0_title:'টেলিগ্রাম / ম্যানুয়াল', pnl1_title:'ইনস্টাগ্রাম', pnl2_title:'টুইটার / X', pnl3_title:'ডিপফেক ভিডিও', activeThreat:'সক্রিয় হুমকি মনিটর', btn_report:'🚨 কেলেঙ্কারি রিপোর্ট', btn_clear:'পরিষ্কার' },
+  ta: { live:'நேரடி', selectPlatform:'கண்டறிய தளம் தேர்வு செய்யவும்', msgText:'செய்தி உரை', samples:'மாதிரிகள்:', pnl0_title:'டெலிகிராம் / கைமுறை', activeThreat:'செயலில் உள்ள அச்சுறுத்தல் கண்காணிப்பு', btn_report:'🚨 மோசடி புகார்', btn_clear:'அழி' },
+  te: { live:'లైవ్', selectPlatform:'గుర్తించడానికి వేదికను ఎంచుకోండి', msgText:'సందేశ వచనం', samples:'నమూనాలు:', pnl0_title:'టెలిగ్రామ్ / మాన్యువల్', activeThreat:'క్రియాశీల ముప్పు మానిటర్', btn_report:'🚨 స్కామ్ నివేదన', btn_clear:'క్లియర్' },
+  gu: { live:'લાઇવ', selectPlatform:'શોધ માટે પ્લેટફોર્મ પસંદ કરો', msgText:'સંદેશ ટેક્સ્ટ', samples:'નમૂનાઓ:', pnl0_title:'ટેલીગ્રામ / મૅન્યુઅલ', activeThreat:'સક્રિય ખતરો મૉનિટર', btn_report:'🚨 છેતરપિંડી અહેવાલ', btn_clear:'સાફ' },
+  kn: { live:'ನೇರ', selectPlatform:'ಪತ್ತೆ ಹಚ್ಚಲು ವೇದಿಕೆ ಆಯ್ಕೆ ಮಾಡಿ', msgText:'ಸಂದೇಶ ಪಠ್ಯ', samples:'ಮಾದರಿಗಳು:', pnl0_title:'ಟೆಲಿಗ್ರಾಮ್ / ಮ್ಯಾನ್ಯುವಲ್', activeThreat:'ಸಕ್ರಿಯ ಬೆದರಿಕೆ ಮಾನಿಟರ್', btn_report:'🚨 ವಂಚನೆ ವರದಿ', btn_clear:'ತೆರವು' },
+  ml: { live:'തത്സമയം', selectPlatform:'കണ്ടെത്താൻ പ്ലാറ്റ്‌ഫോം തിരഞ്ഞെടുക്കുക', msgText:'സന്ദേശ വാചകം', samples:'സാമ്പിളുകൾ:', pnl0_title:'ടെലിഗ്രാം / മാനുവൽ', activeThreat:'സജീവ ഭീഷണി മോണിറ്റർ', btn_report:'🚨 തട്ടിപ്പ് റിപ്പോർട്ട്', btn_clear:'മായ്ക്കുക' },
+  pa: { live:'ਲਾਈਵ', selectPlatform:'ਪਛਾਣ ਲਈ ਪਲੇਟਫਾਰਮ ਚੁਣੋ', msgText:'ਸੁਨੇਹਾ ਪਾਠ', samples:'ਨਮੂਨੇ:', pnl0_title:'ਟੈਲੀਗ੍ਰਾਮ / ਮੈਨੂਅਲ', activeThreat:'ਸਰਗਰਮ ਖ਼ਤਰਾ ਮਾਨੀਟਰ', btn_report:'🚨 ਘੁਟਾਲਾ ਰਿਪੋਰਟ', btn_clear:'ਸਾਫ਼' },
+  or: { live:'ସିଧାସଳଖ', selectPlatform:'ଚିହ୍ନଟ ପାଇଁ ପ୍ଲାଟଫର୍ମ ବାଛନ୍ତୁ', msgText:'ବାର୍ତ୍ତା ପାଠ', samples:'ନମୁନା:', pnl0_title:'ଟେଲିଗ୍ରାମ / ମ୍ୟାନୁଆଲ', activeThreat:'ସକ୍ରିୟ ବିପଦ ମନିଟର', btn_report:'🚨 ଠକେଇ ରିପୋର୍ଟ', btn_clear:'ପରିଷ୍କାର' }
+};
+
+function t(key) { return (i18n[currentLang] || i18n.en)[key] || i18n.en[key] || key; }
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('lang_' + lang)?.classList.add('active');
+  applyI18n();
+}
+function applyI18n() {
+  const map = {
+    txt_live:'live', txt_selectPlatform:'selectPlatform', txt_msgText:'msgText', txt_samples:'samples',
+    pnl0_title:'pnl0_title', pnl0_sub:'pnl0_sub', pnl1_title:'pnl1_title', pnl1_sub:'pnl1_sub',
+    pnl2_title:'pnl2_title', pnl2_sub:'pnl2_sub', pnl3_title:'pnl3_title', pnl3_sub:'pnl3_sub',
+    txt_activeThreat:'activeThreat', txt_allGreen:'allGreen', txt_awaiting:'awaiting',
+    txt_scamLb:'scamLb', txt_lbSub:'lbSub', txt_reportTitle:'reportTitle', txt_reportSub:'reportSub',
+    txt_rf_platform:'rf_platform', txt_rf_type:'rf_type', txt_rf_content:'rf_content',
+    txt_rf_loss:'rf_loss', txt_rf_city:'rf_city', btn_submitReport:'btn_submitReport',
+    btn_exportCSV:'btn_exportCSV', btn_report:'btn_report', btn_clear:'btn_clear', txt_loadingHistory:'txt_loadingHistory'
+  };
+  for (const [elId, key] of Object.entries(map)) {
+    const el = document.getElementById(elId);
+    if (el && t(key)) el.textContent = t(key);
+  }
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('themeKnob').textContent = isDark ? '☀️' : '🌙';
+  document.getElementById('themeLabel').textContent = isDark ? '☀️' : '🌙';
+}
+
+// ─── SSE & DATA HYDRATION ─────────────────────────────────
+function connectSSE() {
+  if (sse) sse.close();
+  const token = getToken();
+  if (!token) return;
+  sse = new EventSource(`${SERVER}/events?token=${encodeURIComponent(token)}`);
+  sse.onopen  = () => setStatus(true);
+  sse.onerror = () => {
+    setStatus(false);
+    sse.close();
+    if (getToken()) setTimeout(connectSSE, 5000);
+  };
+  sse.onmessage = (e) => {
+    try {
+      const d = JSON.parse(e.data);
+      if (d.risk_level && d.fraud_type) {
+        addToFeed(d, d._source || 'Bot', d._field_type);
+        allHistoryItems.unshift({
+          ...d,
+          source: d._source || 'Manual',
+          field_type: d._field_type || 'general',
+          first_seen_at: new Date().toISOString(),
+          hit_count: 1
+        });
+      }
+    } catch {}
+  };
+}
+
+function setStatus(online) {
+  const dot = document.getElementById('liveDot');
+  if (dot) dot.style.background = online ? '#22c55e' : '#ef4444';
+}
+
+async function loadHistory() {
+  try {
+    const r = await authFetch('/history?limit=100');
+    if (!r.ok) return;
+    const items = await r.json();
+    allHistoryItems = items.map(i => ({ ...i, source: i._source || i.source }));
+    if (!items.length) return;
+    document.getElementById('emptyState')?.remove();
+    document.getElementById('liveFeed').innerHTML = '';
+    stats.High = 0; stats.Medium = 0; stats.Low = 0; stats.total = 0;
+    items.slice().reverse().forEach(item => addToFeed(item, item._source || 'History', item._field_type, item._timestamp));
+    renderHistoryPanel(allHistoryItems);
+  } catch {}
+}
+
+async function checkApiStatus() {
+  const box = document.getElementById('apiStatusBox');
+  try {
+    const r = await authFetch('/api-status');
+    const d = await r.json();
+    box.innerHTML =
+      `Groq LLM: ${d.groq ? '✅ connected' : '⚠️ offline (using heuristic signal engine)'}<br>` +
+      `Sightengine: ${d.sightengine ? '✅ configured' : '⚠️ not configured'}<br>` +
+      `Hive Moderation: ${d.hive ? '✅ configured' : '⚠️ not configured'}`;
+  } catch {
+    box.textContent = 'Could not check API status.';
+  }
+}
+
+// ─── RIGHT PANEL TABS ─────────────────────────────────────
+function switchRightTab(tab) {
+  ['monitor','copilot','history','leaderboard','analytics','admin'].forEach(tName => {
+    const p = document.getElementById('panel_' + tName);
+    const tb = document.getElementById('rtab_' + tName);
+    if (p) p.style.display = 'none';
+    if (tb) { tb.classList.remove('active'); tb.classList.add('inactive'); }
+  });
+  document.getElementById('panel_' + tab).style.display = 'flex';
+  const activeTab = document.getElementById('rtab_' + tab);
+  activeTab.classList.add('active');
+  activeTab.classList.remove('inactive');
+
+  if (tab === 'leaderboard') loadLeaderboard();
+  if (tab === 'history') renderHistoryPanel(allHistoryItems);
+  if (tab === 'analytics') loadAnalytics();
+  if (tab === 'admin') loadAdminPanel();
+}
+
+// ─── HISTORY ──────────────────────────────────────────────
+function filterHistory() {
+  const q = document.getElementById('historySearch').value.toLowerCase();
+  const riskF = document.getElementById('riskFilter').value;
+  const srcF = document.getElementById('sourceFilter').value;
+  const filtered = allHistoryItems.filter(item => {
+    const src = item.source || item._source || '';
+    const matchQ = !q || (item.fraud_type||'').toLowerCase().includes(q) || src.toLowerCase().includes(q) || (item.action_hindi||'').toLowerCase().includes(q);
+    const matchR = !riskF || item.risk_level === riskF;
+    const matchS = !srcF || src === srcF;
+    return matchQ && matchR && matchS;
+  });
+  renderHistoryPanel(filtered);
+}
+function clearHistoryFilters() {
+  document.getElementById('historySearch').value = '';
+  document.getElementById('riskFilter').value = '';
+  document.getElementById('sourceFilter').value = '';
+  renderHistoryPanel(allHistoryItems);
+}
+
+function renderHistoryPanel(items) {
+  const box = document.getElementById('historyResults');
+  if (!items.length) {
+    box.innerHTML = `<div style="text-align:center;color:var(--text-dim);font-size:12px;padding:30px;">No results found.</div>`;
+    return;
+  }
+  box.innerHTML = items.map(item => {
+    const s = risk(item.risk_level);
+    const ts = item.first_seen_at ? new Date(item.first_seen_at.replace(' ','T')+'Z').toLocaleString('en-IN',{dateStyle:'short',timeStyle:'short'}) : '';
+    const conf = item.confidence_score ? ` · ${item.confidence_score}% conf` : '';
+    return `<div class="feed-card slide" style="border:1px solid ${s.border};background:${s.bg};margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
+        <span class="badge" style="background:${s.badge};font-size:10px;">${s.emoji} ${escapeHtml(item.risk_level)}${conf}</span>
+        <div style="text-align:right;line-height:1.3;">
+          <div style="font-size:9.5px;color:var(--text-dim);">${escapeHtml(ts)}</div>
+          <div style="font-size:9px;color:var(--text-dim);">${escapeHtml(item.source||item._source||'')} · ${escapeHtml(FIELD_LABELS[item.field_type||item._field_type]||item.field_type||'')}</div>
+        </div>
+      </div>
+      <div style="font-size:12.5px;font-weight:700;color:${s.text};margin-bottom:4px;">${escapeHtml(item.fraud_type||'')}</div>
+      <div style="font-size:10.5px;color:var(--text-muted);line-height:1.55;">${escapeHtml(item.action_hindi||'')}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── EXPORT CSV ───────────────────────────────────────────
+function exportCSV() {
+  if (!allHistoryItems.length) { alert('No data to export.'); return; }
+  const headers = ['ID','Source','Field Type','Risk Level','Confidence','Fraud Type','Action','First Seen','Hit Count'];
+  const rows = allHistoryItems.map(r => [
+    r.id || '', r.source || r._source || '', r.field_type || r._field_type || '', r.risk_level,
+    r.confidence_score || '',
+    `"${(r.fraud_type||'').replace(/"/g,'""')}"`,
+    `"${(r.action_hindi||'').replace(/"/g,'""')}"`,
+    r.first_seen_at || r._timestamp || '', r.hit_count || 1
+  ].join(','));
+  const csv = [headers.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `cybermitra_export_${Date.now()}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+}
+
+// ─── LEADERBOARD ──────────────────────────────────────────
+async function loadLeaderboard() {
+  const box = document.getElementById('leaderboardContent');
+  box.innerHTML = '<div style="text-align:center;color:var(--text-dim);font-size:12px;padding:30px;">Loading…</div>';
+  try {
+    const [statsRes, lbRes] = await Promise.all([authFetch('/stats'), authFetch('/leaderboard')]);
+    const d = await statsRes.json();
+    const lb = await lbRes.json();
+    const medals = ['🥇','🥈','🥉'];
+
+    if (!lb.length) {
+      box.innerHTML = '<div style="text-align:center;color:var(--text-dim);font-size:12px;padding:30px;">No scams detected yet. Run some analyses first!</div>';
+      return;
+    }
+
+    const maxCount = lb[0].total_count || 1;
+    box.innerHTML = `
+      <div style="margin-bottom:16px;padding:12px;background:var(--bg-card);border-radius:10px;border:1px solid var(--border);">
+        <div style="display:flex;gap:14px;text-align:center;">
+          <div style="flex:1;"><div style="font-size:20px;font-weight:900;color:#ef4444;">${d.by_risk?.High||0}</div><div style="font-size:10px;color:var(--text-dim);">High Risk</div></div>
+          <div style="flex:1;"><div style="font-size:20px;font-weight:900;color:#f59e0b;">${d.by_risk?.Medium||0}</div><div style="font-size:10px;color:var(--text-dim);">Medium Risk</div></div>
+          <div style="flex:1;"><div style="font-size:20px;font-weight:900;color:#22c55e;">${d.by_risk?.Low||0}</div><div style="font-size:10px;color:var(--text-dim);">Low Risk</div></div>
+          <div style="flex:1;"><div style="font-size:20px;font-weight:900;color:#6366f1;">${d.total||0}</div><div style="font-size:10px;color:var(--text-dim);">Total</div></div>
+        </div>
+      </div>
+      ${lb.map((row, i) => {
+        const pct = Math.round((row.total_count / maxCount) * 100);
+        return `<div class="lb-row">
+          <div class="lb-rank">${medals[i]||'#'+(i+1)}</div>
+          <div style="flex:1;">
+            <div style="font-size:12px;font-weight:700;margin-bottom:4px;">${escapeHtml(row.fraud_type)}</div>
+            <div style="height:5px;border-radius:3px;background:var(--border);overflow:hidden;">
+              <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#6366f1,#a855f7);border-radius:3px;"></div>
+            </div>
+          </div>
+          <div style="text-align:right;min-width:48px;">
+            <div style="font-size:14px;font-weight:900;color:var(--accent);">${row.total_count}</div>
+            <div style="font-size:9.5px;color:var(--text-dim);">hits</div>
+          </div>
+        </div>`;
+      }).join('')}
+    `;
+  } catch {
+    box.innerHTML = '<div style="text-align:center;color:var(--text-dim);font-size:12px;padding:30px;">Cannot reach server.</div>';
+  }
+}
+
+// ─── ANALYTICS PANEL ──────────────────────────────────────
+async function loadAnalytics() {
+  const box = document.getElementById('analyticsContent');
+  box.innerHTML = '<div style="text-align:center;color:var(--text-dim);font-size:12px;padding:30px;">Loading analytics…</div>';
+  try {
+    const r = await authFetch('/analytics');
+    const d = await r.json();
+    const total = d.total || 0;
+    const high = d.by_risk?.High || 0;
+    const med = d.by_risk?.Medium || 0;
+    const low = d.by_risk?.Low || 0;
+    const denom = Math.max(total, 1);
+
+    box.innerHTML = `
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div style="font-size:10px;color:var(--text-dim);font-weight:700;">TOTAL SCANS</div>
+          <div class="metric-val" style="color:#6366f1;">${total}</div>
+        </div>
+        <div class="metric-card">
+          <div style="font-size:10px;color:var(--text-dim);font-weight:700;">SCAM REPORTS</div>
+          <div class="metric-val" style="color:#ef4444;">${d.scam_reports_count || 0}</div>
+        </div>
+        <div class="metric-card">
+          <div style="font-size:10px;color:var(--text-dim);font-weight:700;">TELEGRAM USERS</div>
+          <div class="metric-val" style="color:#22c55e;">${d.telegram_users_count || 0}</div>
+        </div>
+      </div>
+
+      <div class="metric-card" style="margin-bottom:14px;">
+        <div style="font-size:11px;font-weight:800;margin-bottom:10px;">Risk Distribution</div>
+        ${[
+          ['High Risk', high, '#ef4444'],
+          ['Medium Risk', med, '#f59e0b'],
+          ['Low Risk', low, '#22c55e']
+        ].map(([lbl, val, col]) => `
+          <div style="margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;">
+              <span>${lbl}</span><span style="font-weight:700;">${val} (${Math.round((val/denom)*100)}%)</span>
+            </div>
+            <div style="height:6px;background:var(--border);border-radius:4px;overflow:hidden;">
+              <div style="height:100%;width:${Math.round((val/denom)*100)}%;background:${col};"></div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="metric-card" style="margin-bottom:14px;">
+        <div style="font-size:11px;font-weight:800;margin-bottom:8px;">Scans by Platform</div>
+        ${(d.by_source || []).length ? d.by_source.map(s => `
+          <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border-light);font-size:11.5px;">
+            <span>${escapeHtml(s.source)}</span><strong>${s.count}</strong>
+          </div>
+        `).join('') : '<div style="font-size:11px;color:var(--text-dim);">No scans yet.</div>'}
+      </div>
+
+      <div class="metric-card">
+        <div style="font-size:11px;font-weight:800;margin-bottom:8px;">Recent Community Scam Reports</div>
+        ${(d.recent_reports || []).length ? d.recent_reports.map(rep => `
+          <div style="padding:8px 0;border-bottom:1px solid var(--border-light);font-size:11px;">
+            <div style="display:flex;justify-content:space-between;color:var(--text-dim);margin-bottom:3px;">
+              <strong>${escapeHtml(rep.platform || 'Other')} · ${escapeHtml(rep.type || 'Scam')}</strong>
+              <span>${escapeHtml(rep.city || '')}</span>
+            </div>
+            <div style="color:var(--text-muted);">${escapeHtml(rep.content)}</div>
+          </div>
+        `).join('') : '<div style="font-size:11px;color:var(--text-dim);">No community reports yet.</div>'}
+      </div>
+    `;
+  } catch {
+    box.innerHTML = '<div style="text-align:center;color:var(--text-dim);font-size:12px;padding:30px;">Failed to load analytics.</div>';
+  }
+}
+
+// ─── ADMIN PANEL ──────────────────────────────────────────
+async function loadAdminPanel() {
+  const box = document.getElementById('adminContent');
+  box.innerHTML = '<div style="text-align:center;color:var(--text-dim);font-size:12px;padding:30px;">Loading admin data…</div>';
+  try {
+    const [uRes, aRes] = await Promise.all([authFetch('/admin/users'), authFetch('/admin/audit-logs?limit=40')]);
+    if (!uRes.ok || !aRes.ok) throw new Error('Unauthorized');
+    const users = await uRes.json();
+    const logs = await aRes.json();
+    const isFullAdmin = currentUser?.role === 'admin';
+
+    box.innerHTML = `
+      <div class="metric-card" style="margin-bottom:14px;">
+        <div style="font-size:12px;font-weight:800;margin-bottom:10px;">Users &amp; Roles (${users.length})</div>
+        <table class="admin-table">
+          <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Last Login</th><th>Action</th></tr></thead>
+          <tbody>
+            ${users.map(u => `
+              <tr>
+                <td><strong>${escapeHtml(u.username)}</strong><div style="font-size:10px;color:var(--text-dim);">${escapeHtml(u.email || '')}</div></td>
+                <td>
+                  ${isFullAdmin && u.id !== currentUser.id ? `
+                    <select id="role_sel_${u.id}" style="padding:3px 6px;font-size:11px;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);">
+                      ${['admin','moderator','analyst','user'].map(r => `<option value="${r}" ${u.role===r?'selected':''}>${r}</option>`).join('')}
+                    </select>
+                  ` : `<span class="role-chip">${escapeHtml(u.role)}</span>`}
+                </td>
+                <td>${u.is_active ? '🟢 Active' : '🔴 Disabled'}</td>
+                <td style="font-size:10.5px;color:var(--text-dim);">${escapeHtml(u.last_login || '—')}</td>
+                <td>
+                  ${isFullAdmin && u.id !== currentUser.id ? `
+                    <button class="mini-btn" onclick="updateUserAdmin(${u.id}, ${!u.is_active})">${u.is_active ? 'Save / Disable' : 'Save / Enable'}</button>
+                  ` : '<span style="font-size:10px;color:var(--text-dim);">—</span>'}
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="metric-card">
+        <div style="font-size:12px;font-weight:800;margin-bottom:10px;">Recent Audit Logs (${logs.length})</div>
+        <table class="admin-table">
+          <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Details</th></tr></thead>
+          <tbody>
+            ${logs.map(l => `
+              <tr>
+                <td style="font-size:10px;color:var(--text-dim);white-space:nowrap;">${escapeHtml(l.timestamp)}</td>
+                <td><strong>${escapeHtml(l.actor || 'system')}</strong></td>
+                <td><span class="role-chip">${escapeHtml(l.action)}</span></td>
+                <td style="font-size:11px;color:var(--text-muted);">${escapeHtml(l.details || '')}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  } catch {
+    box.innerHTML = '<div style="text-align:center;color:var(--text-dim);font-size:12px;padding:30px;">Admin access required.</div>';
+  }
+}
+
+async function updateUserAdmin(userId, nextActive) {
+  const sel = document.getElementById('role_sel_' + userId);
+  const role = sel ? sel.value : undefined;
+  try {
+    const r = await authFetch(`/admin/users/${userId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ role, is_active: nextActive })
+    });
+    if (!r.ok) {
+      const d = await r.json().catch(() => ({}));
+      alert(d.error || 'Update failed');
+      return;
+    }
+    loadAdminPanel();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+// ─── REAL-TIME AI COPILOT ─────────────────────────────────
+async function loadCopilotHistory() {
+  try {
+    const r = await authFetch('/assistant/history');
+    if (!r.ok) return;
+    const msgs = await r.json();
+    const box = document.getElementById('copilotMessages');
+    if (!msgs.length) return;
+    box.innerHTML = msgs.map(m =>
+      `<div class="chat-msg ${m.role === 'user' ? 'user' : 'assistant'}">${escapeHtml(m.content)}</div>`
+    ).join('');
+    box.scrollTop = box.scrollHeight;
+  } catch {}
+}
+
+async function clearCopilotChat() {
+  await authFetch('/assistant/history', { method: 'DELETE' }).catch(() => {});
+  document.getElementById('copilotMessages').innerHTML =
+    `<div class="chat-msg assistant">👋 Chat cleared. How can I help you investigate or respond to a threat?</div>`;
+}
+
+function attachScanToCopilot(scanData) {
+  copilotContext = {
+    risk_level: scanData.risk_level,
+    fraud_type: scanData.fraud_type,
+    confidence_score: scanData.confidence_score,
+    signals: scanData.signals || [],
+    preview: scanData._input_preview || ''
+  };
+  document.getElementById('copilotContextText').textContent =
+    `Attached scan: ${scanData.risk_level} — ${scanData.fraud_type}`;
+  document.getElementById('copilotContextBanner').style.display = 'flex';
+  switchRightTab('copilot');
+  sendCopilotPrompt(`Explain why this was flagged as "${scanData.fraud_type}" (${scanData.risk_level} risk) and what exact safety steps I should take.`);
+}
+
+function clearCopilotContext() {
+  copilotContext = null;
+  document.getElementById('copilotContextBanner').style.display = 'none';
+}
+
+function submitCopilot(e) {
+  e.preventDefault();
+  const input = document.getElementById('copilotInput');
+  const msg = input.value.trim();
+  if (!msg || copilotStreaming) return;
+  input.value = '';
+  sendCopilotPrompt(msg);
+}
+
+async function sendCopilotPrompt(message) {
+  if (copilotStreaming) return;
+  const box = document.getElementById('copilotMessages');
+  const sendBtn = document.getElementById('copilotSendBtn');
+  copilotStreaming = true;
+  sendBtn.disabled = true;
+
+  const userDiv = document.createElement('div');
+  userDiv.className = 'chat-msg user slide';
+  userDiv.textContent = message;
+  box.appendChild(userDiv);
+
+  const botDiv = document.createElement('div');
+  botDiv.className = 'chat-msg assistant slide';
+  botDiv.textContent = 'Thinking…';
+  box.appendChild(botDiv);
+  box.scrollTop = box.scrollHeight;
+
+  try {
+    const resp = await authFetch('/assistant/stream', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, lang: currentLang, context: copilotContext })
+    });
+    if (!resp.ok) throw new Error('Copilot request failed');
+
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let accumulated = '';
+    botDiv.textContent = '';
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        try {
+          const payload = JSON.parse(line.slice(6));
+          if (payload.token) {
+            accumulated += payload.token;
+            botDiv.textContent = accumulated;
+            box.scrollTop = box.scrollHeight;
+          }
+        } catch {}
+      }
+    }
+    if (!accumulated) botDiv.textContent = 'No response generated.';
+  } catch (err) {
+    botDiv.textContent = '⚠️ ' + err.message;
+  } finally {
+    copilotStreaming = false;
+    sendBtn.disabled = false;
+  }
+}
+
+// ─── IOC INSPECTOR & COMPLAINT DRAFT ──────────────────────
+async function doInspectIocs() {
+  const text = document.getElementById('ioc_input').value.trim();
+  const result = document.getElementById('result_ioc');
+  if (!text) {
+    result.innerHTML = `<div style="margin-top:8px;font-size:11.5px;color:#fbbf24;">⚠️ Paste text or a URL first.</div>`;
+    return;
+  }
+  try {
+    const resp = await authFetch('/inspect-indicators', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text })
+    });
+    const d = await resp.json();
+    if (!resp.ok) throw new Error(d.error || 'Inspection failed');
+    const s = risk(d.risk_level);
+    result.innerHTML = `
+      <div class="slide" style="border:1px solid ${s.border};background:${s.bg};border-radius:12px;padding:13px;margin-top:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="badge" style="background:${s.badge};">${s.emoji} ${escapeHtml(d.risk_level.toUpperCase())} (${d.confidence_score}/100)</span>
+          <span style="font-size:10px;color:var(--text-dim);">IOC Inspector</span>
+        </div>
+        <div style="font-size:13px;font-weight:800;color:${s.text};margin-bottom:6px;">${escapeHtml(d.fraud_type)}</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">
+          <strong>URLs:</strong> ${(d.iocs.urls||[]).map(u => escapeHtml(u.host + (u.flags.length ? ` [${u.flags.join(', ')}]` : ''))).join('; ') || 'None'}<br>
+          <strong>UPI IDs:</strong> ${(d.iocs.upi_ids||[]).map(escapeHtml).join(', ') || 'None'}<br>
+          <strong>Phones:</strong> ${(d.iocs.phones||[]).map(escapeHtml).join(', ') || 'None'}
+        </div>
+        ${(d.signals||[]).length ? `<ul style="padding-left:16px;font-size:11px;color:var(--text-dim);margin-bottom:8px;">${d.signals.map(sig => `<li>${escapeHtml(sig)}</li>`).join('')}</ul>` : ''}
+        <div id="ioc_actions_slot"></div>
+      </div>`;
+    const draftBtn = document.createElement('button');
+    draftBtn.className = 'mini-btn';
+    draftBtn.textContent = '📋 Draft 1930 Complaint';
+    draftBtn.addEventListener('click', () => openComplaintDraft({ platform: 'Link/UPI Inspector', fraud_type: d.fraud_type, content: text }));
+    document.getElementById('ioc_actions_slot').appendChild(draftBtn);
+  } catch (err) {
+    result.innerHTML = `<div style="margin-top:8px;font-size:11.5px;color:#fca5a5;">❌ ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+async function openComplaintDraft(info) {
+  document.getElementById('complaintCopyStatus').textContent = '';
+  document.getElementById('complaintDraftText').value = 'Generating draft…';
+  openModal('complaintModal');
+  try {
+    const resp = await authFetch('/complaint-draft', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(info)
+    });
+    const data = await resp.json();
+    document.getElementById('complaintDraftText').value = data.draft || '';
+  } catch {
+    document.getElementById('complaintDraftText').value = 'Failed to generate complaint draft.';
+  }
+}
+
+async function copyComplaintDraft() {
+  const txt = document.getElementById('complaintDraftText').value;
+  await navigator.clipboard.writeText(txt);
+  document.getElementById('complaintCopyStatus').textContent = '✅ Copied to clipboard!';
+}
+
+// ─── MODALS & REPORT SCAM ─────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+async function submitReport() {
+  const btn = document.getElementById('btn_submitReport');
+  const status = document.getElementById('reportStatus');
+  const platform = document.getElementById('rf_platform').value;
+  const type = document.getElementById('rf_type').value;
+  const content = document.getElementById('rf_content').value.trim();
+  const loss = document.getElementById('rf_loss').value.trim();
+  const city = document.getElementById('rf_city').value.trim();
+
+  if (!content) { status.innerHTML = `<span style="color:#f59e0b;">⚠️ Please describe the scam.</span>`; return; }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Submitting…';
+  try {
+    const resp = await authFetch('/report-scam', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ platform, type, content, loss, city })
+    });
+    if (!resp.ok) throw new Error('Server error');
+    status.innerHTML = `<span style="color:#22c55e;">✅ Report submitted. Thank you for helping protect others!</span>`;
+    document.getElementById('rf_content').value = '';
+    document.getElementById('rf_loss').value = '';
+    document.getElementById('rf_city').value = '';
+    setTimeout(() => closeModal('reportModal'), 1800);
+  } catch (err) {
+    status.innerHTML = `<span style="color:#fca5a5;">❌ ${escapeHtml(err.message)}</span>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = t('btn_submitReport');
+  }
+}
+
+// ─── PANELS ───────────────────────────────────────────────
+function togglePanel(id) {
+  ['p0','p1','p2','p3','p4'].forEach(p => {
+    const el = document.getElementById(p);
+    const arr = document.getElementById('arr_' + p);
+    const card = document.getElementById('card_' + p);
+    if (p === id) {
+      const isOpen = el.style.display !== 'none';
+      el.style.display = isOpen ? 'none' : 'block';
+      arr.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+      arr.style.color = isOpen ? 'var(--text-dim)' : 'var(--accent)';
+      card.classList.toggle('active', !isOpen);
+      activePanel = isOpen ? null : p;
+    } else {
+      el.style.display = 'none';
+      arr.style.transform = 'rotate(0deg)';
+      arr.style.color = 'var(--text-dim)';
+      card.classList.remove('active');
+    }
+  });
+}
+
+function igTab(n) {
+  [0,1,2].forEach(i => {
+    const s = document.getElementById('ig_s' + i);
+    const tb = document.getElementById('ig_t' + i);
+    if (i === n) { s.style.display='block'; tb.style.background='var(--tab-active)'; tb.style.color='#c084fc'; }
+    else         { s.style.display='none';  tb.style.background='none';               tb.style.color='var(--text-dim)'; }
+  });
+}
+
+function twTab(n) {
+  [0,1,2].forEach(i => {
+    const s = document.getElementById('tw_s' + i);
+    const tb = document.getElementById('tw_t' + i);
+    if (i === n) { s.style.display='block'; tb.style.background='var(--tab-active)'; tb.style.color='#38bdf8'; }
+    else         { s.style.display='none';  tb.style.background='none';               tb.style.color='var(--text-dim)'; }
+  });
+}
+
+function sf(id, val) { document.getElementById(id).value = val; }
+
+function risk(level) {
+  return {
+    High:   { border:'#ef4444', bg:'rgba(239,68,68,0.07)',  badge:'#dc2626', text:'#f87171', emoji:'🔴' },
+    Medium: { border:'#f59e0b', bg:'rgba(245,158,11,0.07)', badge:'#d97706', text:'#fbbf24', emoji:'🟡' },
+    Low:    { border:'#22c55e', bg:'rgba(34,197,94,0.07)',  badge:'#16a34a', text:'#4ade80', emoji:'🟢' },
+  }[level] || { border:'#f59e0b', bg:'rgba(245,158,11,0.07)', badge:'#d97706', text:'#fbbf24', emoji:'🟡' };
+}
+
+const FIELD_LABELS = { username:'Username Check', dm:'DM Check', post:'Post/Link Check', general:'Message Check', deepfake:'Deepfake Check' };
+
+// ─── ANALYSE ──────────────────────────────────────────────
+async function doAnalyse(fieldId, fieldType, platform) {
+  const text = document.getElementById(fieldId).value.trim();
+  const btn = document.getElementById('btn_' + fieldId);
+  const result = document.getElementById('result_' + fieldId);
+
+  if (!text) {
+    result.innerHTML = `<div style="background:rgba(245,158,11,0.07);border:1px solid #92400e;border-radius:8px;padding:10px;font-size:11.5px;color:#fbbf24;margin-top:6px;">⚠️ Please fill this field or use a sample.</div>`;
+    return;
+  }
+
+  const orig = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spin">⟳</span> Analysing…`;
+
+  try {
+    const resp = await authFetch('/analyse', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, _platform: platform, field_type: fieldType })
+    });
+    if (!resp.ok) { const e = await resp.json().catch(()=>({})); throw new Error(e.error || 'Server error ' + resp.status); }
+    const data = await resp.json();
+    showInline(result, data, platform + ' · ' + FIELD_LABELS[fieldType], null, text, platform);
+  } catch (err) {
+    result.innerHTML = `<div style="background:rgba(239,68,68,0.07);border:1px solid rgba(239,68,68,0.2);border-radius:8px;padding:11px;font-size:11.5px;color:#fca5a5;margin-top:6px">❌ ${escapeHtml(err.message)}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = orig;
+  }
+}
+
+async function doDeepfakeAnalyse() {
+  const url = document.getElementById('df_url').value.trim();
+  const desc = document.getElementById('df_desc').value.trim();
+  const btn = document.getElementById('btn_deepfake');
+  const result = document.getElementById('result_deepfake');
+  const imageUrl = window._dfUploadedUrl || null;
+  const text = [url ? 'VIDEO URL: ' + url : '', desc ? 'DESCRIPTION:\n' + desc : ''].filter(Boolean).join('\n\n');
+
+  if (!text && !imageUrl) {
+    result.innerHTML = `<div style="background:rgba(245,158,11,0.07);border:1px solid #92400e;border-radius:8px;padding:10px;font-size:11.5px;color:#fbbf24;margin-top:6px">⚠️ Provide a URL or description.</div>`;
+    return;
+  }
+
+  const orig = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spin">⟳</span> Scanning visual + text signals…`;
+
+  try {
+    const resp = await authFetch('/analyse-deepfake', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, image_url: imageUrl })
+    });
+    if (!resp.ok) { const e = await resp.json().catch(()=>({})); throw new Error(e.error || 'Server error ' + resp.status); }
+    const data = await resp.json();
+    showInline(result, data, 'Deepfake Check', data.visual_analysis, text, 'Deepfake Check');
+  } catch (err) {
+    result.innerHTML = `<div style="background:rgba(239,68,68,0.07);border:1px solid rgba(239,68,68,0.2);border-radius:8px;padding:11px;font-size:11.5px;color:#fca5a5;margin-top:6px">❌ ${escapeHtml(err.message)}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = orig;
+  }
+}
+
+function handleImageUpload(e) { const f = e.target.files[0]; if (f) showUploadPreview(f); }
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadZone').style.borderColor = 'var(--border)';
+  document.getElementById('uploadZone').style.background = 'transparent';
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith('image/')) { document.getElementById('df_image').files = e.dataTransfer.files; showUploadPreview(f); }
+}
+function showUploadPreview(file) {
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    document.getElementById('uploadContent').innerHTML = `
+      <img src="${ev.target.result}" style="max-height:70px;border-radius:6px;margin-bottom:5px;"/>
+      <div style="font-size:10.5px;color:var(--text-dim);">${escapeHtml(file.name)}</div>
+      <button onclick="clearImage(event)" class="mini-btn" style="margin-top:4px;">✕ Remove</button>`;
+    window._dfUploadedUrl = null;
+  };
+  reader.readAsDataURL(file);
+}
+function clearImage(e) {
+  e.stopPropagation();
+  document.getElementById('df_image').value = '';
+  window._dfUploadedUrl = null;
+  document.getElementById('uploadContent').innerHTML = `
+    <div style="font-size:20px;margin-bottom:4px;">📷</div>
+    <div style="font-size:11px;color:var(--text-dim);font-weight:600;">Click to upload thumbnail or drag &amp; drop</div>`;
+}
+
+function showInline(container, data, label, visualAnalysis, originalText = '', platform = '') {
+  const s = risk(data.risk_level);
+  const conf = data.confidence_score ? ` · ${data.confidence_score}/100` : '';
+  const sigHtml = (data.signals && data.signals.length)
+    ? `<div style="margin-top:8px;font-size:10.5px;color:var(--text-dim);"><strong>Signals:</strong> ${data.signals.map(escapeHtml).join(' • ')}</div>`
+    : '';
+  let vHtml = '';
+  if (visualAnalysis) {
+    vHtml = `<div style="font-size:10.5px;color:var(--text-dim);margin-top:6px;">Visual scan: <b>${escapeHtml(visualAnalysis.verdict)}</b></div>`;
+  }
+
+  container.innerHTML = `
+    <div class="slide" style="border:1px solid ${s.border};background:${s.bg};border-radius:12px;padding:13px;margin-top:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+        <span class="badge" style="background:${s.badge};">${s.emoji} ${escapeHtml(data.risk_level.toUpperCase())} RISK${conf}</span>
+        <span style="font-size:9.5px;color:var(--text-dim);">${escapeHtml(label)}</span>
+      </div>
+      <div style="font-size:14px;font-weight:800;color:${s.text};margin-bottom:5px;">${escapeHtml(data.fraud_type)}</div>
+      <div style="font-size:11.5px;color:var(--text-muted);line-height:1.6;">${escapeHtml(data.action_hindi)}</div>
+      ${sigHtml}
+      ${vHtml}
+      <div class="inline-actions" style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;"></div>
+    </div>`;
+
+  const actionsEl = container.querySelector('.inline-actions');
+  const askBtn = document.createElement('button');
+  askBtn.className = 'mini-btn';
+  askBtn.textContent = '🤖 Ask AI Copilot';
+  askBtn.addEventListener('click', () => attachScanToCopilot({ ...data, _input_preview: originalText.slice(0, 140) }));
+
+  const draftBtn = document.createElement('button');
+  draftBtn.className = 'mini-btn';
+  draftBtn.textContent = '📋 1930 Draft';
+  draftBtn.addEventListener('click', () => openComplaintDraft({ platform, fraud_type: data.fraud_type, content: originalText }));
+
+  actionsEl.append(askBtn, draftBtn);
+}
+
+// ─── LIVE FEED ────────────────────────────────────────────
+function addToFeed(data, source, fieldType, tsOverride) {
+  const s = risk(data.risk_level);
+  const tStr = tsOverride
+    ? new Date(tsOverride.replace(' ','T')+'Z').toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})
+    : new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  const sub = fieldType && FIELD_LABELS[fieldType] ? ` · ${FIELD_LABELS[fieldType]}` : '';
+
+  document.getElementById('emptyState')?.remove();
+
+  stats[data.risk_level] = (stats[data.risk_level] || 0) + 1;
+  stats.total++;
+  document.getElementById('statHigh').textContent = stats.High;
+  document.getElementById('statMed').textContent = stats.Medium;
+  document.getElementById('statLow').textContent = stats.Low;
+  document.getElementById('statTotal').textContent = stats.total;
+
+  const card = document.createElement('div');
+  card.className = 'slide feed-card';
+  card.style.cssText = `border:1px solid ${s.border};background:${s.bg};`;
+
+  const topRow = document.createElement('div');
+  topRow.style.cssText = 'display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;';
+  const conf = data.confidence_score ? ` · ${data.confidence_score}%` : '';
+  topRow.innerHTML = `
+    <span class="badge" style="background:${s.badge};font-size:10px;">${s.emoji} ${escapeHtml(data.risk_level)}${conf}</span>
+    <div style="text-align:right;line-height:1.3;">
+      <div style="font-size:10px;color:var(--text-dim);">${escapeHtml(tStr)}</div>
+      <div style="font-size:9px;color:var(--text-dim);">${escapeHtml(source)}${escapeHtml(sub)}</div>
+    </div>`;
+
+  const titleEl = document.createElement('div');
+  titleEl.style.cssText = `font-size:13px;font-weight:700;color:${s.text};margin-bottom:5px;`;
+  titleEl.textContent = data.fraud_type || '';
+
+  const descEl = document.createElement('div');
+  descEl.style.cssText = 'font-size:11px;color:var(--text-muted);line-height:1.6;';
+  descEl.textContent = data.action_hindi || '';
+
+  const actions = document.createElement('div');
+  actions.style.cssText = 'display:flex;gap:6px;margin-top:8px;';
+  const askBtn = document.createElement('button');
+  askBtn.className = 'mini-btn';
+  askBtn.textContent = '🤖 Ask Copilot';
+  askBtn.onclick = () => attachScanToCopilot(data);
+  actions.appendChild(askBtn);
+
+  card.append(topRow, titleEl, descEl, actions);
+  document.getElementById('liveFeed').prepend(card);
+}
+
+function clearFeed() {
+  stats.High=0; stats.Medium=0; stats.Low=0; stats.total=0;
+  ['statHigh','statMed','statLow','statTotal'].forEach(id => document.getElementById(id).textContent = '0');
+  document.getElementById('liveFeed').innerHTML = `
+    <div id="emptyState" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;">
+      <div style="font-size:38px;margin-bottom:10px;">🛡️</div>
+      <div style="font-size:13px;color:var(--text-dim);font-weight:700;margin-bottom:4px;" id="txt_allGreen">All systems green.</div>
+      <div style="font-size:11px;color:var(--text-dim);" id="txt_awaiting">Awaiting detection stream.</div>
+    </div>`;
+}
+
+document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', function(e) {
+  if (e.target === this) this.classList.remove('open');
+}));
+
+applyI18n();
+checkSession();
+</script>
+</body>
+</html>
